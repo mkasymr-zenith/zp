@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Расчёт зарплаты менеджера — Zenith Invest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Unbounded:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F1F2F4; --surface:#FFFFFF; --ink:#141414; --muted:#6E737B; --faint:#A3A7AE; --line:#E8E9EC; --field:#F6F7F8;
+  --green:#1F9D45; --green-soft:#E3F5E8; --red:#E2362F; --track:#ECEDEF;
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E0F11; --surface:#1A1B1E; --ink:#F2F3F5; --muted:#9A9FA7; --faint:#6B7078; --line:#2A2C31; --field:#222428;
+    --green:#3CC566; --green-soft:#183323; --red:#FF5A52; --track:#2A2C31; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E0F11; --surface:#1A1B1E; --ink:#F2F3F5; --muted:#9A9FA7; --faint:#6B7078; --line:#2A2C31; --field:#222428;
+  --green:#3CC566; --green-soft:#183323; --red:#FF5A52; --track:#2A2C31; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.45}
+.wrap{max-width:980px;margin:0 auto;padding:18px 18px 48px}
+.nf{font-family:"Unbounded","Inter",system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:4px 2px 18px}
+.logo{font-family:"Unbounded","Inter",sans-serif;font-weight:800;font-size:18px;letter-spacing:.02em}
+.logo span{color:var(--red)}
+.sub{color:var(--muted)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:14px;align-items:start}
+@media (max-width:780px){.grid{grid-template-columns:1fr}}
+.card{background:var(--surface);border-radius:16px;padding:22px}
+h2{font-size:16px;font-weight:700;margin:0 0 16px}
+label.f{display:block;font-size:14px;color:var(--muted);margin-bottom:6px}
+input[type=text]{width:100%;font:inherit;font-weight:600;font-size:20px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-align:right;font-variant-numeric:tabular-nums}
+input[type=text]::placeholder{color:var(--faint);font-weight:500}
+input[type=text]:focus{outline:none;border-color:var(--ink)}
+.field+.field{margin-top:14px}
+.checks{margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
+.checks .t{font-size:14px;color:var(--muted);margin-bottom:10px}
+.chk{display:flex;align-items:center;gap:12px;padding:9px 0;cursor:pointer;font-size:15px}
+.chk input{width:20px;height:20px;accent-color:var(--green);flex:none;margin:0}
+.chk input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.chk.auto{cursor:default}
+.chk .box{width:20px;height:20px;border-radius:5px;border:2px solid var(--faint);flex:none;display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff}
+.chk .box.on{background:var(--green);border-color:var(--green)}
+.chk small{color:var(--muted);font-size:13px;margin-left:auto;white-space:nowrap}
+
+.result{position:relative;overflow:hidden}
+.result::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--red)}
+.cap{color:var(--muted);margin:0}
+.total{font-weight:800;font-size:clamp(40px,7vw,64px);line-height:1;margin:10px 0 18px;word-break:break-word}
+.ptrack{position:relative;height:12px;border-radius:99px;background:var(--track)}
+.ptrack i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--green);transition:width .4s ease}
+.ptrack i.low{background:var(--red)}
+.pline{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:14px;color:var(--muted)}
+.pline b{color:var(--ink)}
+.rows{margin-top:20px}
+.r{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.r:last-child{border-bottom:none}
+.r .v{font-weight:700;white-space:nowrap}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.mini{background:var(--field);border-radius:12px;padding:14px}
+.mini .l{font-size:13px;color:var(--muted)}
+.mini .n{font-weight:700;font-size:clamp(18px,2.4vw,22px);margin-top:6px}
+.mini.g{background:var(--green-soft)}
+.note{font-size:12px;color:var(--muted);margin:14px 2px 0}
+@media (prefers-reduced-motion:reduce){.ptrack i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">ZENITH <span>INVEST</span></div>
+    <div class="sub">Расчёт зарплаты менеджера</div>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Мои цифры</h2>
+      <div class="field"><label class="f" for="plan">План по валовой прибыли, ₸</label><input type="text" inputmode="decimal" id="plan" placeholder="5 700 000"></div>
+      <div class="field"><label class="f" for="vp">Валовая прибыль за месяц, ₸</label><input type="text" inputmode="decimal" id="vp" placeholder="3 900 000"></div>
+      <div class="checks">
+        <div class="t">Дисциплина — бонус 50 000 ₸, если выполнено всё</div>
+        <label class="chk"><input type="checkbox" id="late"> Не более 2 опозданий</label>
+        <label class="chk"><input type="checkbox" id="thanks"> Есть благодарственное письмо</label>
+        <label class="chk"><input type="checkbox" id="errors"> Не более 3 ошибок в Битрикс/1С</label>
+        <div class="chk auto"><span class="box" id="planBox"></span> План выполнен от 40%<small>автоматически</small></div>
+      </div>
+    </div>
+
+    <div class="card result" aria-live="polite">
+      <p class="cap" id="cap">На руки за месяц</p>
+      <div class="total nf" id="total">0 ₸</div>
+      <div class="ptrack" aria-hidden="true"><i id="pfill"></i></div>
+      <div class="pline"><span id="pLeft">План выполнен на <b>0%</b></span><span id="pRight"></span></div>
+      <div class="rows">
+        <div class="r"><span>Оклад</span><span class="v" id="rBase">0 ₸</span></div>
+        <div class="r"><span id="rBonusL">Бонус от вала</span><span class="v" id="rBonus">0 ₸</span></div>
+        <div class="r"><span>Бонус за дисциплину</span><span class="v" id="rDisc">0 ₸</span></div>
+      </div>
+      <div class="two">
+        <div class="mini"><div class="l">Налоги и взносы</div><div class="n nf" id="tax">0 ₸</div></div>
+        <div class="mini g"><div class="l">Компания выплачивает всего</div><div class="n nf" id="cost">0 ₸</div></div>
+      </div>
+    </div>
+  </div>
+  <p class="note">Бонус от вала: до 40% плана — 3%, 40–70% — 4%, 70–100% — 5%, больше 100% — 6%. Оклад и бонусы указаны на руки; налоги и взносы компания платит сверху. Суммы предварительные, итог — по данным бухгалтерии.</p>
+</div>
+
+<script>
+(function(){
+  var BASE=300000, DISC=50000;
+  var MARKUP=0.4683; // ~46,83% — налоги и взносы сверху суммы на руки
+  var KEY='zp-calc-kz-v4';
+  var state={plan:'',vp:'',late:false,thanks:false,errors:false};
+  try{var s=JSON.parse(localStorage.getItem(KEY));if(s)Object.assign(state,s);}catch(e){}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+  function num(v){var n=parseFloat(String(v||'').replace(/\s/g,'').replace(',','.'));return isFinite(n)?n:0;}
+  var fmt=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0});
+  function tg(n){return fmt.format(Math.round(n))+'\u00a0₸';}
+  var $=function(id){return document.getElementById(id);};
+
+  $('cap').textContent='На руки за '+new Date().toLocaleString('ru-RU',{month:'long'});
+
+  function rateFor(s){return s>1?6:s>=0.7?5:s>=0.4?4:3;}
+  function nextStep(s,plan){
+    if(s>1)return null;
+    if(s>=0.7)return {at:plan+1,rate:6};
+    if(s>=0.4)return {at:0.7*plan,rate:5};
+    return {at:0.4*plan,rate:4};
+  }
+
+  function calc(){
+    var vp=Math.max(0,num(state.vp)),plan=num(state.plan),s=plan>0?vp/plan:0;
+    var rate=rateFor(s),bonus=vp*rate/100;
+    var planOk=plan>0&&s>=0.4;
+    var discOk=planOk&&state.late&&state.thanks&&state.errors,disc=discOk?DISC:0;
+    var net=BASE+bonus+disc,cost=net*(1+MARKUP);
+
+    $('total').textContent=tg(net);
+    var f=$('pfill');f.style.width=Math.min(s,1)*100+'%';f.classList.toggle('low',plan>0&&s<0.4);
+    $('pLeft').innerHTML=plan>0?'План выполнен на <b>'+Math.floor(s*100)+'%</b>':'Укажите план';
+    var n=plan>0?nextStep(s,plan):null;
+    $('pRight').innerHTML=plan<=0?'':n?'до '+n.rate+'% ещё <b>'+tg(n.at-vp)+'</b>':'<b>максимальные 6%</b>';
+    $('rBase').textContent=tg(BASE);
+    $('rBonusL').textContent='Бонус '+rate+'% от вала';
+    $('rBonus').textContent=tg(bonus);
+    $('rDisc').textContent=tg(disc);
+    var pb=$('planBox');pb.classList.toggle('on',planOk);pb.textContent=planOk?'✓':'';
+    $('tax').textContent='+'+tg(cost-net);
+    $('cost').textContent='~'+tg(cost);
+    save();
+  }
+
+  ['plan','vp'].forEach(function(id){$(id).value=state[id];$(id).addEventListener('input',function(e){state[id]=e.target.value;calc();});});
+  ['late','thanks','errors'].forEach(function(id){$(id).checked=!!state[id];$(id).addEventListener('change',function(e){state[id]=e.target.checked;calc();});});
+  calc();
+})();
+</script>
+</body>
+</html>
